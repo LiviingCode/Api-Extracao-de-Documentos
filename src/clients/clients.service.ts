@@ -39,7 +39,7 @@ export class ClientsService {
       return new ClientDto(userEntity);
     } catch (err) {
       this.logger.error(err);
-      if (err.code === '23505') {
+      if (err.cause.code === '23505') {
         throw new ConflictException('Este e-mail já está em uso.');
       }
       throw new InternalServerErrorException(

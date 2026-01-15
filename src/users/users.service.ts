@@ -41,9 +41,7 @@ export class UsersService {
       });
       return new UserDto(userEntity);
     } catch (err) {
-      this.logger.error(err);
-      this.logger.debug(typeof err);
-      if (err.code === '23505') {
+      if (err.cause.code === '23505') {
         throw new ConflictException('Este e-mail já está em uso.');
       }
       throw new InternalServerErrorException(

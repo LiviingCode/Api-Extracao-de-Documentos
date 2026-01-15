@@ -1,9 +1,18 @@
-import { Controller, Get, Post, Body, Patch, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  Post,
+  Body,
+  Patch,
+  Delete,
+  UseGuards,
+} from '@nestjs/common';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { UserToken } from 'src/decorator/user.decorator';
 import type { TokenUser } from 'src/auth/interface/TokenUserInterface';
+import { AuthGuard } from 'src/auth/auth.guard';
 
 @Controller('users')
 export class UsersController {
@@ -20,11 +29,13 @@ export class UsersController {
   }
 
   @Patch()
+  @UseGuards(AuthGuard)
   update(@UserToken() user: TokenUser, @Body() updateUserDto: UpdateUserDto) {
     return this.usersService.update(user.id, updateUserDto);
   }
 
   @Delete()
+  @UseGuards(AuthGuard)
   remove(@UserToken() user: TokenUser) {
     return this.usersService.remove(user.id);
   }
