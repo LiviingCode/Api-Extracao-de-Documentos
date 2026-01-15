@@ -13,8 +13,10 @@ import { UpdateUserDto } from './dto/update-user.dto';
 import { UserToken } from 'src/decorator/user.decorator';
 import type { TokenUser } from 'src/auth/interface/TokenUserInterface';
 import { AuthGuard } from 'src/auth/auth.guard';
+import { ApiBearerAuth } from '@nestjs/swagger';
 
 @Controller('users')
+@ApiBearerAuth()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
@@ -24,6 +26,7 @@ export class UsersController {
   }
 
   @Get()
+  @UseGuards(AuthGuard)
   getUser(@UserToken() user: TokenUser) {
     return this.usersService.findOne(user.id);
   }

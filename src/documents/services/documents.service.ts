@@ -3,6 +3,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  NotFoundException,
 } from '@nestjs/common';
 import { CreateUrlDto } from '../dto/create-url.dto';
 import {
@@ -121,6 +122,11 @@ export class DocumentsService {
   async getDocumentsClient(
     clientId: string,
   ): Promise<DocumentWithContentDto[] | string> {
+    const client = await this.db.query.clientTable.findFirst({
+      where: and(eq(clientTable.id, clientId), eq(clientTable.status, true)),
+    });
+    if (!client)
+      throw new NotFoundException('CLiente não encontrado para esta busca!');
     const documents = await this.db.query.documentsTable.findMany({
       where: eq(documentsTable.clientId, clientId),
     });

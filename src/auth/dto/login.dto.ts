@@ -6,11 +6,15 @@ export class LoginDto {
   @IsString()
   @IsOptional()
   name?: string;
-  @ApiProperty()
+  @ApiProperty({
+    default: 'gabriel@exemplo.com',
+  })
   @IsString()
   @IsOptional()
   email?: string;
-  @ApiProperty()
+  @ApiProperty({
+    default: 'password1',
+  })
   @IsNotEmpty()
   @IsString()
   password: string;

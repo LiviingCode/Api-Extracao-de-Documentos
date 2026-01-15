@@ -11,5 +11,24 @@ services:
     ports:
       - '5432:5432'
 
+  api:
+    image: api-doc:latest
+    build:
+      context: ./
+      dockerfile: dockerfile
+    container_name: api
+    restart: always
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_DATABASE: ${DB_DATABASE}
+      DB_USER: ${DB_USER}
+      DATABASE_URL: ${DATABASE_URL_PROD}
+      JWTSECRET: ${JWTSECRET}
+      BCRYPT_SALT: ${BCRYPT_SALT}
+    depends_on:
+      - postgres
+    ports:
+      - '3000:3000'
+
 volumes:
   pgdata:
