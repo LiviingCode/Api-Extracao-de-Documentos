@@ -15,7 +15,10 @@ export class DocumentsPdfService {
     const documentPDF = {
       fullText: textResult.text,
       pageCount: infoResult.total,
-      metadata: infoResult.info as string,
+      metadata: {
+        Author: (infoResult.info.Author as string) ?? '',
+        Language: (infoResult.info.Language as string) ?? '',
+      },
       size: file.size,
     };
     return documentPDF;

@@ -10,7 +10,7 @@ import {
   UseGuards,
   UseInterceptors,
 } from '@nestjs/common';
-import { DocumentsService } from './documents.service';
+import { DocumentsService } from './services/documents.service';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { CreateUrlDto } from './dto/create-url.dto';
 import {
@@ -62,7 +62,7 @@ export class DocumentsController {
   }
 
   @Get('/client/:clientId')
-  async getDocumentByClient(@Param('clientId') clientId: string) {
-    return await this.documentsService.getDocumentClient(clientId);
+  async getDocumentsByClient(@Param('clientId') clientId: string) {
+    return await this.documentsService.getDocumentsClient(clientId);
   }
 }

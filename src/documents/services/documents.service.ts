@@ -4,7 +4,7 @@ import {
   InternalServerErrorException,
   Logger,
 } from '@nestjs/common';
-import { CreateUrlDto } from './dto/create-url.dto';
+import { CreateUrlDto } from '../dto/create-url.dto';
 import {
   DrizzleAsyncProvider,
   DrizzleSchema,
@@ -13,10 +13,13 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { clientTable, documentsTable } from 'src/db/schema';
 import { and, eq } from 'drizzle-orm';
 import { ScraperPageService } from './scraper-page.service';
-import { Document } from './entities/document.entity';
-import { DocumentDto } from './dto/document.dto';
+import { Document } from '../entities/document.entity';
+import { DocumentDto } from '../dto/document.dto';
 import { DocumentsPdfService } from './documents-pdf.service';
 import { DrizzleQueryError } from 'drizzle-orm';
+import { DocumentWithContentDto } from '../dto/document-content.dto';
+import { DocumentPDF } from '../entities/document-Pdf';
+import { DocumentWeb } from '../entities/document-web';
 
 @Injectable()
 export class DocumentsService {
@@ -28,7 +31,7 @@ export class DocumentsService {
     private pdfService: DocumentsPdfService,
   ) {}
 
-  async createWebDocument(dto: CreateUrlDto) {
+  async createWebDocument(dto: CreateUrlDto): Promise<DocumentDto> {
     try {
       const pageData = await this.scraper.scrapePage(dto.url);
       const entityDocument = await this.db.transaction(async (tx) => {
@@ -70,7 +73,10 @@ export class DocumentsService {
     }
   }
 
-  async createPdfDocument(file: Express.Multer.File, clientId: string) {
+  async createPdfDocument(
+    file: Express.Multer.File,
+    clientId: string,
+  ): Promise<DocumentDto> {
     try {
       const pdf = await this.pdfService.processPdf(file);
       const entityDocument = await this.db.transaction(async (tx) => {
@@ -112,9 +118,25 @@ export class DocumentsService {
     }
   }
 
-  async getDocumentClient(clientId: string) {
-    return await this.db.query.documentsTable.findMany({
+  async getDocumentsClient(
+    clientId: string,
+  ): Promise<DocumentWithContentDto[] | string> {
+    const documents = await this.db.query.documentsTable.findMany({
       where: eq(documentsTable.clientId, clientId),
     });
+    if (documents.length === 0) {
+      return 'Nenhum Documento encontrado!';
+    }
+    return documents.map(
+      (doc) =>
+        new DocumentWithContentDto({
+          clientId: doc.clientId,
+          content: doc.content as DocumentPDF | DocumentWeb,
+          createdAt: doc.createdAt,
+          title: doc.title,
+          type: doc.type,
+          id: doc.id,
+        }),
+    );
   }
 }

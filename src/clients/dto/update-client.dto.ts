@@ -4,11 +4,17 @@ import { IsOptional, IsString } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class UpdateClientDto extends PartialType(CreateClientDto) {
-  @ApiProperty()
+  @ApiProperty({
+    default: 'ClienteTeste',
+    type: 'string',
+  })
   @IsString()
   @IsOptional()
   email?: string | undefined;
-  @ApiProperty()
+  @ApiProperty({
+    default: 'ClienteTeste',
+    type: 'string',
+  })
   @IsString()
   @IsOptional()
   nome?: string | undefined;

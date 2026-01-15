@@ -9,6 +9,7 @@ export class ScraperPageService {
 
       const pageData = {
         url: url,
+        html: this.extractBodyHtml($),
         title:
           $('title').text() ||
           $('meta[property="og:title"]').attr('content') ||
@@ -17,7 +18,7 @@ export class ScraperPageService {
           $('meta[name="description"]').attr('content') ||
           $('meta[property="og:description"]').attr('content') ||
           '',
-        h1: $('h1').text().trim(),
+        h1: $('body').children('h1').text().trim(),
         images: this.extractImages($, url),
         links: this.extractLinks($),
       };
@@ -30,28 +31,36 @@ export class ScraperPageService {
   private extractImages($: cheerio.CheerioAPI, baseUrl: string): string[] {
     const images: string[] = [];
 
-    $('img').each((index, element) => {
-      let src = $(element).attr('src');
+    $('body')
+      .children('img')
+      .each((index, element) => {
+        let src = $(element).attr('src');
 
-      if (src) {
-        if (!src.startsWith('http')) {
-          src = new URL(src, baseUrl).href;
+        if (src) {
+          if (!src.startsWith('http')) {
+            src = new URL(src, baseUrl).href;
+          }
+          images.push(src);
         }
-        images.push(src);
-      }
-    });
+      });
 
     return [...new Set(images)];
   }
 
   private extractLinks($: cheerio.CheerioAPI): string[] {
     const links: string[] = [];
-    $('a').each((i, el) => {
-      const href = $(el).attr('href');
-      if (href && href.startsWith('http')) {
-        links.push(href);
-      }
-    });
+    $('body')
+      .children('a')
+      .each((i, el) => {
+        const href = $(el).attr('href');
+        if (href && href.startsWith('http')) {
+          links.push(href);
+        }
+      });
     return [...new Set(links)];
+  }
+
+  private extractBodyHtml($: cheerio.CheerioAPI): string {
+    return $('body').html() || '';
   }
 }

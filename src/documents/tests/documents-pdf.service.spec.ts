@@ -1,5 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { DocumentsPdfService } from '../documents-pdf.service';
+import { DocumentsPdfService } from '../services/documents-pdf.service';
 
 describe('DocumentsPdfService', () => {
   let service: DocumentsPdfService;
