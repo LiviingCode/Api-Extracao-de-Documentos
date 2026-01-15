@@ -18,7 +18,7 @@ import { ConfigService } from '@nestjs/config';
 import { User } from './entities/user.entity';
 import { usersTable } from 'src/db/schema';
 import { UserDto } from './dto/user-dto';
-import { DrizzleError, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 
 @Injectable()
 export class UsersService {
