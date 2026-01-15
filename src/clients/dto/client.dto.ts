@@ -1,11 +1,15 @@
 import { IsDate, IsString } from 'class-validator';
 import { Client } from '../entities/client.entity';
+import { ApiProperty } from '@nestjs/swagger';
 
 export class ClientDto {
+  @ApiProperty()
   @IsString()
   nome: string;
+  @ApiProperty()
   @IsString()
   email: string;
+  @ApiProperty()
   @IsDate()
   createdAt: Date;
 
