@@ -14,7 +14,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
         secret: configService.get('JWTSECRET'),
-        signOptions: { expiresIn: '3600' },
+        signOptions: { expiresIn: '3600s' },
       }),
     }),
   ],

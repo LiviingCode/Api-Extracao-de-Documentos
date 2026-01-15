@@ -15,6 +15,20 @@
       "when": 1768494456762,
       "tag": "0001_bright_red_hulk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1768500581047,
+      "tag": "0002_ordinary_proudstar",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1768500765968,
+      "tag": "0003_dark_triton",
+      "breakpoints": true
     }
   ]
 }

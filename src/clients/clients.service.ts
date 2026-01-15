@@ -15,8 +15,9 @@ import {
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { Client } from './entities/client.entity';
 import { ClientDto } from './dto/client.dto';
-import { clientTable } from 'src/db/schema';
-import { eq } from 'drizzle-orm';
+import { clientTable, documentsTable } from 'src/db/schema';
+import { eq, sql } from 'drizzle-orm';
+import { ClientsWithDocsDto } from './dto/clients-doc.dto';
 
 @Injectable()
 export class ClientsService {
@@ -26,7 +27,7 @@ export class ClientsService {
     private db: NodePgDatabase<DrizzleSchema>,
   ) {}
 
-  async create(createClientDto: CreateClientDto) {
+  async create(createClientDto: CreateClientDto): Promise<ClientDto> {
     try {
       const client = Client.create(createClientDto);
       const userEntity = await this.db.transaction(async (tx) => {
@@ -48,15 +49,43 @@ export class ClientsService {
     }
   }
 
-  findAll() {
-    return `This action returns all clients`;
+  async findAll(): Promise<ClientDto[]> {
+    const clients = await this.db
+      .select({
+        id: clientTable.id,
+        nome: clientTable.nome,
+        email: clientTable.email,
+        createdAt: clientTable.createdAt,
+        status: clientTable.status,
+        NumeroDocs: sql<number>`cast(count(${documentsTable.id}) as integer)`,
+      })
+      .from(clientTable)
+      .leftJoin(documentsTable, eq(documentsTable.clientId, clientTable.id))
+      .groupBy(clientTable.id);
+    return clients;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} client`;
+  async findOne(clientId: string): Promise<ClientsWithDocsDto> {
+    const client = await this.db.query.clientTable.findFirst({
+      where: eq(clientTable.id, clientId),
+      with: {
+        documents: {
+          columns: {
+            id: true,
+            title: true,
+            type: true,
+          },
+        },
+      },
+    });
+    if (!client) throw new NotFoundException('Cliente não encontrado!');
+    return client;
   }
 
-  async update(clientId: string, updateClientDto: UpdateClientDto) {
+  async update(
+    clientId: string,
+    updateClientDto: UpdateClientDto,
+  ): Promise<ClientDto> {
     const [clientUpdate] = await this.db
       .update(clientTable)
       .set(updateClientDto)
@@ -68,15 +97,16 @@ export class ClientsService {
     return new ClientDto(clientUpdate);
   }
 
-  async remove(clientId: string) {
+  async remove(clientId: string): Promise<ClientDto> {
     const [deletedClient] = await this.db
-      .delete(clientTable)
+      .update(clientTable)
+      .set({ status: false })
       .where(eq(clientTable.id, clientId))
-      .returning({ deletedId: clientTable.id });
+      .returning();
 
     if (!deletedClient) {
       throw new NotFoundException(`Usuário com ID ${clientId} não encontrado`);
     }
-    return deletedClient;
+    return new ClientDto(deletedClient);
   }
 }

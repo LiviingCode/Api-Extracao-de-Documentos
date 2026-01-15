@@ -1,4 +1,6 @@
-import { boolean, date } from 'drizzle-orm/pg-core';
+import { relations } from 'drizzle-orm';
+import { boolean, date, timestamp } from 'drizzle-orm/pg-core';
+import { jsonb } from 'drizzle-orm/pg-core';
 import { uuid } from 'drizzle-orm/pg-core';
 import { integer, pgTable, varchar } from 'drizzle-orm/pg-core';
 
@@ -16,3 +18,25 @@ export const clientTable = pgTable('clients', {
   createdAt: date({ mode: 'date' }).notNull(),
   status: boolean().notNull(),
 });
+
+export const documentsTable = pgTable('documents', {
+  id: uuid().primaryKey().defaultRandom(),
+  clientId: uuid('client_id')
+    .references(() => clientTable.id, { onDelete: 'cascade' })
+    .notNull(),
+  type: varchar({ length: 255 }).notNull(),
+  title: varchar({ length: 255 }).notNull(),
+  content: jsonb().notNull(),
+  createdAt: timestamp().defaultNow().notNull(),
+});
+
+export const clientRelations = relations(clientTable, ({ many }) => ({
+  documents: many(documentsTable),
+}));
+
+export const documentsRelations = relations(documentsTable, ({ one }) => ({
+  client: one(clientTable, {
+    fields: [documentsTable.clientId],
+    references: [clientTable.id],
+  }),
+}));
