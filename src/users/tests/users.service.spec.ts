@@ -1,5 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from '../users.service';
+import { DrizzleModule } from 'src/drizzle/drizzle.module';
+import { ConfigModule } from '@nestjs/config';
 
 describe('UsersService', () => {
   let service: UsersService;
@@ -7,6 +9,7 @@ describe('UsersService', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [UsersService],
+      imports: [DrizzleModule, ConfigModule],
     }).compile();
 
     service = module.get<UsersService>(UsersService);
